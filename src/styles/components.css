@@ -151,7 +151,7 @@
   }
 
   .badge {
-    @apply inline-flex h-5 items-center gap-1 rounded-sm border border-line bg-surface px-1.5 text-2xs font-medium text-text;
+    @apply inline-flex h-5 items-center gap-1 whitespace-nowrap rounded-sm border border-line bg-surface px-1.5 text-2xs font-medium text-text;
   }
 
   .badge-ok {

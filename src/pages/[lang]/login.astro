@@ -3,20 +3,30 @@ export function getStaticPaths() {
   return ["en", "es", "fr", "pt", "de"].map((lang) => ({ params: { lang } }));
 }
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import Icon from "../../ui/Icon.astro";
+import ProductPreview from "../../ui/marketing/ProductPreview.astro";
+import type { IconName } from "../../ui/icons.generated";
 import { dictionary, localeFromPath } from "../../i18n/dictionary";
 
 const locale = localeFromPath(Astro.url.pathname);
 const t = await dictionary(locale);
 const l = t.login;
+const trustIcons: IconName[] = ["shield-check", "lock", "key-round"];
+const trust = l.passwordless.split("•").map((label, i) => ({ label: label.trim(), icon: trustIcons[i] ?? "check" }));
 ---
 
 <SiteLayout title={t.nav.login} noindex>
-  <section class="mx-auto grid max-w-site items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
-    <div class="mx-auto w-full max-w-sm">
-      <div class="panel p-6 sm:p-8">
+  <section class="relative isolate overflow-hidden">
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--line)_1px,transparent_1px),linear-gradient(to_bottom,var(--line)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_60%_55%_at_50%_45%,black,transparent)] lg:[mask-image:radial-gradient(ellipse_45%_60%_at_25%_50%,black,transparent)]"
+    >
+    </div>
+    <div class="mx-auto grid max-w-site items-center gap-14 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:gap-16 lg:py-24">
+      <div class="panel mx-auto w-full max-w-[26rem] p-6 shadow-panel sm:p-8 lg:mx-0">
         <h1 class="text-2xl">{l.title}</h1>
         <p class="mt-2 text-[0.875rem] text-muted">{l.subtitle}</p>
-        <a href={`/${locale}`} class="btn btn-primary btn-lg mt-6 w-full">
+        <a href={`/${locale}`} class="btn btn-primary btn-lg mt-7 w-full">
           <svg viewBox="0 0 24 24" class="size-4" aria-hidden="true">
             <path fill="currentColor" d="M21.6 12.23c0-.68-.06-1.36-.19-2.02H12v3.83h5.4a4.62 4.62 0 0 1-2 3.03v2.5h3.23c1.9-1.75 2.97-4.32 2.97-7.34Z" opacity=".9" />
             <path fill="currentColor" d="M12 21.6c2.7 0 4.97-.9 6.63-2.43l-3.23-2.5c-.9.6-2.04.95-3.4.95-2.61 0-4.82-1.76-5.61-4.13H3.06v2.58A9.99 9.99 0 0 0 12 21.6Z" opacity=".7" />
@@ -25,15 +35,26 @@ const l = t.login;
           </svg>
           {l.google}
         </a>
-        <p class="mt-4 text-center text-2xs text-muted">{l.passwordless}</p>
-        <p class="mt-6 border-t border-line pt-4 text-center text-2xs text-muted">
-          {l.terms}
+        <ul class="mt-5 flex flex-wrap justify-center gap-1.5">
+          {
+            trust.map((item) => (
+              <li class="badge h-6 gap-1.5 px-2">
+                <Icon name={item.icon} class="size-3! text-muted" />
+                {item.label}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="mt-7 border-t border-line pt-5 text-center text-2xs text-muted">
+          {l.terms}{" "}
           <a href={`/${locale}/terms`} class="underline decoration-line-strong underline-offset-2 hover:text-fg">{l.termsLink}</a>
           {" "}{l.and}{" "}
           <a href={`/${locale}/privacy`} class="underline decoration-line-strong underline-offset-2 hover:text-fg">{l.privacyLink}</a>.
         </p>
       </div>
+      <div class="pointer-events-none hidden select-none [mask-image:linear-gradient(to_bottom,black_55%,transparent)] lg:block">
+        <ProductPreview t={t.home.preview} />
+      </div>
     </div>
-    <img src="/data_reports.svg" alt="" width="480" height="360" class="mx-auto hidden w-full max-w-md lg:block" loading="lazy" decoding="async" />
   </section>
 </SiteLayout>
